@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graficador ℝ² / ℝ³</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&family=Crimson+Pro:ital,wght@0,400;1,400&display=swap');
+:root{
+  --bg:#0b0c14; --panel:#13141f; --p2:#1a1b2a;
+  --bd:rgba(255,255,255,.07); --bd2:rgba(255,255,255,.13);
+  --tx:#eeedf5; --mu:#5a596e; --mu2:#8d8ca6;
+  --ac:#f0c040; --ac2:rgba(240,192,64,.13);
+  --gn:#4ade80; --bl:#60a5fa; --rd:#f87171;
+  --c0:#ff5e7d; --c1:#3ecfff; --c2:#7cfc7c; --c3:#ff9d3e; --c4:#bf7fff;
+  --sb:320px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--tx);font-family:'Space Mono',monospace;display:flex;flex-direction:column;}
+
+/* ── WELCOME ── */
+#welcome{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:200;}
+.wcard{background:var(--panel);border:1px solid rgba(240,192,64,.22);border-radius:16px;padding:36px 42px;max-width:520px;width:92%;}
+.wbadge{display:inline-block;background:var(--ac2);border:1px solid rgba(240,192,64,.3);color:var(--ac);font-size:.56rem;letter-spacing:.2em;padding:3px 10px;border-radius:3px;margin-bottom:16px;}
+.wcard h1{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;line-height:1.2;margin-bottom:9px;}
+.wcard h1 em{color:var(--ac);font-style:normal;}
+.wcard p{font-size:.67rem;color:var(--mu2);line-height:1.85;margin-bottom:18px;}
+.wfl{list-style:none;margin-bottom:24px;display:flex;flex-direction:column;gap:7px;}
+.wfl li{font-size:.63rem;color:var(--tx);display:flex;gap:9px;}
+.wfl li::before{content:'▸';color:var(--ac);flex-shrink:0;}
+.wst{width:100%;padding:13px;background:var(--ac);color:#111;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-weight:800;font-size:.84rem;letter-spacing:.06em;cursor:pointer;transition:transform .12s,box-shadow .18s;box-shadow:0 4px 26px rgba(240,192,64,.17);}
+.wst:hover{transform:translateY(-2px);box-shadow:0 6px 34px rgba(240,192,64,.3);}
+.wfoot{margin-top:12px;font-size:.57rem;color:var(--mu);text-align:center;line-height:1.7;}
+
+/* ── TOP BAR ── */
+#topbar{height:44px;min-height:44px;background:var(--panel);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 16px;gap:12px;display:none;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:.88rem;color:var(--ac);letter-spacing:.04em;}
+.spc{flex:1;}
+.mtgl{display:flex;background:var(--bg);border-radius:6px;padding:3px;gap:3px;}
+.mb{padding:5px 15px;border:none;background:transparent;color:var(--mu);font-family:'Syne',sans-serif;font-weight:600;font-size:.72rem;border-radius:4px;cursor:pointer;transition:all .18s;}
+.mb.active{background:var(--ac);color:#111;}
+.tb{padding:5px 11px;background:var(--p2);border:1px solid var(--bd2);border-radius:5px;color:var(--mu2);font-family:'Space Mono',monospace;font-size:.62rem;cursor:pointer;transition:all .18s;white-space:nowrap;}
+.tb:hover{border-color:var(--ac);color:var(--ac);}
+
+/* ── MAIN ── */
+#main{display:none;flex:1;overflow:hidden;}
+
+/* ── SIDEBAR ── */
+#sidebar{width:var(--sb);min-width:var(--sb);background:var(--panel);border-right:1px solid var(--bd);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px;}
+.sec{padding:10px 13px;border-bottom:1px solid var(--bd);}
+.st{font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mu);margin-bottom:8px;}
+
+/* count */
+.crow{display:flex;gap:4px;}
+.cb{flex:1;padding:6px 0;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--mu);font-family:'Space Mono',monospace;font-size:.72rem;cursor:pointer;transition:all .15s;}
+.cb.active{border-color:var(--ac);color:var(--ac);background:var(--ac2);}
+
+/* rotation */
+.rrow{display:flex;gap:4px;flex-wrap:wrap;}
+.rb{flex:1;min-width:calc(50% - 3px);padding:6px 3px;background:var(--bg);border:1px solid var(--bd);border-radius:5px;color:var(--mu2);font-size:.58rem;cursor:pointer;font-family:'Space Mono',monospace;transition:all .15s;text-align:center;white-space:nowrap;}
+.rb:hover{border-color:var(--bl);color:var(--bl);}
+.rb.aron{background:rgba(96,165,250,.1);border-color:var(--bl);color:var(--bl);}
+
+/* fn card */
+.fnc{margin-bottom:8px;border-radius:7px;border:1px solid var(--bd);overflow:hidden;}
+.fnc.hidden{display:none;}
+.fnh{display:flex;align-items:center;padding:6px 9px;gap:6px;}
+.fndot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.fnnm{font-family:'Syne',sans-serif;font-weight:600;font-size:.68rem;flex:1;}
+/* int toggle */
+.itgl{padding:2px 8px;border-radius:3px;border:1px solid;font-size:.56rem;cursor:pointer;font-family:'Space Mono',monospace;transition:all .15s;line-height:1.6;}
+.itgl.on{background:rgba(74,222,128,.1);border-color:var(--gn);color:var(--gn);}
+.itgl.off{background:transparent;border-color:var(--bd2);color:var(--mu);}
+.vbtn{background:none;border:none;cursor:pointer;font-size:.82rem;padding:0 2px;opacity:.65;transition:opacity .15s;}
+.vbtn:hover{opacity:1;}
+
+.fnb{padding:7px 9px 10px;display:flex;flex-direction:column;gap:5px;}
+
+/* var pair selector */
+.vprow{display:flex;gap:3px;align-items:center;flex-wrap:wrap;}
+.vplbl{font-size:.54rem;color:var(--mu);margin-right:2px;white-space:nowrap;}
+.vpb{padding:3px 7px;border-radius:3px;background:var(--bg);border:1px solid var(--bd);color:var(--mu2);font-size:.58rem;cursor:pointer;font-family:'Space Mono',monospace;transition:all .14s;}
+.vpb.active{border-color:var(--ac);color:var(--ac);background:var(--ac2);}
+
+/* eq type R3 */
+.etrow{display:flex;gap:3px;flex-wrap:wrap;}
+.etb{flex:1;min-width:calc(50% - 2px);padding:4px 2px;border-radius:3px;background:var(--bg);border:1px solid var(--bd);color:var(--mu);font-size:.55rem;cursor:pointer;font-family:'Space Mono',monospace;transition:all .14s;text-align:center;}
+.etb.active{border-color:var(--ac);color:var(--ac);background:var(--ac2);}
+
+/* expr input */
+.ew{display:flex;align-items:center;background:var(--bg);border:1px solid var(--bd);border-radius:5px;padding:0 7px;}
+.ep{color:var(--mu);white-space:nowrap;padding-right:6px;border-right:1px solid var(--bd);margin-right:6px;font-size:.64rem;}
+.ei{flex:1;background:none;border:none;outline:none;color:var(--tx);font-family:'Space Mono',monospace;font-size:.68rem;padding:7px 0;}
+
+/* axis range */
+.arng{display:grid;gap:4px;}
+.arng2{grid-template-columns:1fr 1fr;}
+.arng3{grid-template-columns:1fr 1fr 1fr;}
+.ac2{display:flex;flex-direction:column;gap:2px;}
+.al{font-size:.52rem;color:var(--mu);}
+.ai{background:var(--bg);border:1px solid var(--bd);border-radius:4px;padding:4px 6px;color:var(--tx);font-family:'Space Mono',monospace;font-size:.62rem;width:100%;outline:none;}
+.ai:focus{border-color:rgba(240,192,64,.4);}
+
+/* action row */
+.actrow{display:flex;gap:5px;padding:9px 13px;}
+#plotbtn{flex:1;padding:10px;background:var(--ac);color:#111;border:none;border-radius:7px;font-family:'Syne',sans-serif;font-weight:800;font-size:.8rem;letter-spacing:.05em;cursor:pointer;transition:transform .12s,box-shadow .15s;}
+#plotbtn:hover{transform:translateY(-1px);box-shadow:0 4px 18px rgba(240,192,64,.28);}
+#plotbtn:active{transform:translateY(0);}
+#intbtn{padding:9px 10px;background:var(--p2);border:1px solid var(--bd2);border-radius:7px;color:var(--mu2);font-family:'Space Mono',monospace;font-size:.58rem;cursor:pointer;transition:all .15s;white-space:nowrap;line-height:1.35;text-align:center;}
+#intbtn.on{background:rgba(74,222,128,.1);border-color:var(--gn);color:var(--gn);}
+
+/* int results */
+#intres{padding:6px 13px 10px;font-size:.6rem;line-height:1.85;display:none;}
+#intres strong{color:var(--ac);display:block;margin-bottom:3px;font-size:.61rem;}
+.iri{color:var(--mu2);}.iri span{color:var(--tx);}
+
+#errbox{margin:0 13px 7px;padding:7px 10px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);border-radius:5px;font-size:.62rem;color:var(--rd);display:none;}
+
+/* help */
+.help{padding:9px 13px 13px;border-top:1px solid var(--bd);}
+.help details summary{font-size:.57rem;color:var(--mu);cursor:pointer;list-style:none;letter-spacing:.07em;}
+.help details summary::before{content:'▸ ';color:var(--ac);}
+.help details[open] summary::before{content:'▾ ';}
+.helpc{margin-top:8px;font-size:.59rem;color:var(--mu2);line-height:1.95;}
+.helpc code{background:var(--bg);padding:1px 5px;border-radius:3px;color:var(--ac);font-family:'Space Mono',monospace;font-size:.56rem;}
+.helpc b{color:var(--tx);}
+
+/* ── CANVAS ── */
+#cw{flex:1;position:relative;overflow:hidden;}
+canvas{position:absolute;top:0;left:0;width:100%;height:100%;}
+#c2{cursor:crosshair;}
+#c3{cursor:grab;display:none;}
+#c3:active{cursor:grabbing;}
+#cvlbl{position:absolute;top:11px;right:13px;font-size:.58rem;color:var(--mu);letter-spacing:.1em;text-transform:uppercase;font-family:'Syne',sans-serif;}
+#coords{position:absolute;bottom:11px;left:13px;font-size:.58rem;color:var(--mu);pointer-events:none;}
+#legend{position:absolute;top:11px;left:10px;display:flex;flex-direction:column;gap:4px;pointer-events:none;}
+.li{display:flex;align-items:center;gap:5px;font-size:.59rem;}
+.ll{width:20px;height:3px;border-radius:2px;}
+
+/* ── THEORY MODAL ── */
+#thp{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:150;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+#thp.open{display:flex;}
+.thbox{background:var(--panel);border:1px solid var(--bd2);border-radius:14px;width:min(860px,96vw);max-height:90vh;overflow-y:auto;padding:28px 32px;}
+.thclose{position:sticky;top:0;float:right;background:none;border:none;color:var(--mu2);font-size:1.4rem;cursor:pointer;line-height:1;}
+.thclose:hover{color:var(--tx);}
+.thbox h2{font-family:'Syne',sans-serif;font-weight:800;font-size:1.05rem;color:var(--ac);margin-bottom:5px;}
+.thbox>.thp{font-family:'Crimson Pro',serif;font-size:.92rem;line-height:1.85;color:var(--mu2);margin-bottom:14px;}
+.thtabs{display:flex;gap:5px;margin-bottom:16px;}
+.thtab{padding:5px 16px;border-radius:5px;border:1px solid var(--bd2);background:transparent;color:var(--mu2);font-family:'Syne',sans-serif;font-weight:600;font-size:.7rem;cursor:pointer;transition:all .14s;}
+.thtab.active{background:var(--ac);border-color:var(--ac);color:#111;}
+.thcont{display:none;}.thcont.active{display:block;}
+.thbox h3{font-family:'Syne',sans-serif;font-weight:600;font-size:.82rem;color:var(--tx);margin:16px 0 7px;border-left:3px solid var(--ac);padding-left:9px;}
+.thbox h4{font-family:'Syne',sans-serif;font-size:.73rem;color:var(--mu2);margin:13px 0 5px;font-weight:600;}
+.thp{font-family:'Crimson Pro',serif;font-size:.9rem;line-height:1.85;color:var(--mu2);margin-bottom:8px;}
+.thp strong{color:var(--tx);}
+.fml{background:var(--bg);border:1px solid var(--bd2);border-radius:7px;padding:13px 17px;margin:9px 0;font-family:'Space Mono',monospace;font-size:.67rem;color:var(--ac);line-height:2.15;}
+.tgrid{display:grid;gap:10px;margin:10px 0;}
+.tg2{grid-template-columns:1fr 1fr;}
+.tg3{grid-template-columns:1fr 1fr 1fr;}
+.tcard{background:var(--p2);border:1px solid var(--bd);border-radius:8px;padding:13px 14px;}
+.tcard h5{font-family:'Syne',sans-serif;font-weight:700;font-size:.71rem;color:var(--ac);margin-bottom:7px;}
+.tcard p{font-family:'Crimson Pro',serif;font-size:.84rem;line-height:1.75;color:var(--mu2);}
+.mf{font-family:'Space Mono',monospace;font-size:.59rem;color:var(--bl);background:var(--bg);border-radius:4px;padding:6px 8px;margin-top:7px;line-height:1.85;}
+</style>
+</head>
+<body>
+
+<!-- ═══ WELCOME ═══ -->
+<div id="welcome">
+  <div class="wcard">
+    <div class="wbadge">HERRAMIENTA EDUCATIVA · CÁLCULO · FUBINI</div>
+    <h1>Graficador<br><em>ℝ² / ℝ³</em></h1>
+    <p>Visualizá y cruzá funciones en el plano y el espacio con variables libres, rotación por ejes, intersecciones selectivas y teoría de Fubini integrada.</p>
+    <ul class="wfl">
+      <li>Hasta 5 funciones simultáneas en ℝ² y ℝ³</li>
+      <li>ℝ³: z=f(x,y), y=f(x,z), x=f(y,z) y forma implícita 0=F(x,y,z)</li>
+      <li>ℝ²: elegí cualquier par de variables (xy, xz, yz) y su orden</li>
+      <li>Intersecciones On/Off por función con visualización en tiempo real</li>
+      <li>Rotación sobre ejes X, Y, Z o libre en ℝ³ · Horaria/antihoraria en ℝ²</li>
+      <li>Teoría de Fubini completa (Tipos I–III en ℝ³, I–II en ℝ²)</li>
+    </ul>
+    <button class="wst" onclick="startApp()">▶ ABRIR GRAFICADOR</button>
+    <div class="wfoot">Gratuito · Sin instalación · Sin cuenta requerida · Funciona en cualquier navegador</div>
+  </div>
+</div>
+
+<!-- ═══ TOP BAR ═══ -->
+<div id="topbar">
+  <span class="logo">ℝ²/ℝ³</span>
+  <div class="mtgl">
+    <button class="mb active" id="br2" onclick="setMode('r2')">ℝ² Plano</button>
+    <button class="mb" id="br3" onclick="setMode('r3')">ℝ³ Espacio</button>
+  </div>
+  <div class="spc"></div>
+  <button class="tb" onclick="openTheory()">📖 Teoría de Fubini</button>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<div id="main">
+  <div id="sidebar">
+
+    <div class="sec">
+      <div class="st">Cantidad de funciones</div>
+      <div class="crow">
+        <button class="cb active" onclick="setCount(2)">2</button>
+        <button class="cb" onclick="setCount(3)">3</button>
+        <button class="cb" onclick="setCount(4)">4</button>
+        <button class="cb" onclick="setCount(5)">5</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="st">Rotación</div>
+      <div class="rrow" id="rotrow"></div>
+    </div>
+
+    <div class="sec">
+      <div class="st">Funciones</div>
+      <div id="fnlist"></div>
+    </div>
+
+    <div id="errbox"></div>
+    <div class="actrow">
+      <button id="plotbtn" onclick="plotAll()">▶ GRAFICAR</button>
+      <button id="intbtn" onclick="toggleInt()">⬡ Mostrar<br>intersecciones</button>
+    </div>
+    <div id="intres"></div>
+
+    <div class="help">
+      <details>
+        <summary>REFERENCIA DE SINTAXIS</summary>
+        <div class="helpc">
+          <b>Operadores:</b> <code>x^2</code> <code>x*y</code> <code>x/2</code> <code>2x</code><br>
+          <b>Funciones:</b> <code>sin(x)</code> <code>cos(x)</code> <code>tan(x)</code> <code>sqrt(x)</code> <code>abs(x)</code> <code>log(x)</code> <code>exp(x)</code><br>
+          <b>Constantes:</b> <code>PI</code> <code>E</code><br><br>
+          <b>ℝ² ejemplos:</b><br>
+          Par XY → <code>y=sin(x)</code> o <code>x=3y</code><br>
+          Par YZ → <code>z=5/y</code> o <code>y=5/z</code><br>
+          Par XZ → <code>z=2-x</code> o <code>x=2-z</code><br><br>
+          <b>ℝ³ ejemplos:</b><br>
+          <code>z=f(x,y)</code> → <code>x^2+y^2</code><br>
+          <code>y=f(x,z)</code> → <code>sqrt(x^2+z^2)</code><br>
+          <code>0=F</code> → <code>3x+3y-2z</code><br>
+          <code>x=f(y,z)</code> → <code>3z*y</code>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div id="cw">
+    <canvas id="c2"></canvas>
+    <canvas id="c3"></canvas>
+    <div id="cvlbl">MODO: ℝ²</div>
+    <div id="coords">x: — , y: —</div>
+    <div id="legend"></div>
+  </div>
+</div>
+
+<!-- ═══ THEORY MODAL ═══ -->
+<div id="thp">
+  <div class="thbox">
+    <button class="thclose" onclick="closeTheory()">✕</button>
+    <h2>Teorema de Fubini</h2>
+    <p class="thp">Permite calcular integrales múltiples como integrales iteradas. El orden de integración se elige según la región.</p>
+    <div class="thtabs">
+      <button class="thtab active" onclick="switchTh('r2')">ℝ² — Integrales Dobles</button>
+      <button class="thtab" onclick="switchTh('r3')">ℝ³ — Integrales Triples</button>
+    </div>
+
+    <div class="thcont active" id="thr2">
+      <h3>Integral Doble sobre D ⊂ ℝ²</h3>
+      <p class="thp">Sea <strong>f(x,y)</strong> continua sobre una región acotada <strong>D</strong>. La integral doble puede calcularse como dos integrales simples iteradas en cualquier orden.</p>
+      <div class="fml">∬<sub>D</sub> f(x,y) dA = ∫∫ f(x,y) dy dx = ∫∫ f(x,y) dx dy</div>
+      <div class="tgrid tg2">
+        <div class="tcard">
+          <h5>TIPO I — Región Vertical</h5>
+          <p>D acotada por <strong>y = g₁(x)</strong> e <strong>y = g₂(x)</strong>. Proyección sobre el eje x. Se integra primero en y.</p>
+          <div class="mf">D = { a ≤ x ≤ b,<br>&nbsp;&nbsp;&nbsp;&nbsp;g₁(x) ≤ y ≤ g₂(x) }<br><br>∬ f dA = ∫ₐᵇ [∫<sub>g₁</sub><sup>g₂</sup> f dy] dx</div>
+        </div>
+        <div class="tcard">
+          <h5>TIPO II — Región Horizontal</h5>
+          <p>D acotada por <strong>x = h₁(y)</strong> e <strong>x = h₂(y)</strong>. Proyección sobre el eje y. Se integra primero en x.</p>
+          <div class="mf">D = { c ≤ y ≤ d,<br>&nbsp;&nbsp;&nbsp;&nbsp;h₁(y) ≤ x ≤ h₂(y) }<br><br>∬ f dA = ∫꜀ᵈ [∫<sub>h₁</sub><sup>h₂</sup> f dx] dy</div>
+        </div>
+      </div>
+      <h4>Cambio de orden de integración</h4>
+      <p class="thp">Redescribir la región D con orientación opuesta (Tipo I ↔ II) puede simplificar integrales difíciles.</p>
+      <div class="fml">∫₀¹ ∫ᵧ¹ f(x,y) dx dy &nbsp;=&nbsp; ∫₀¹ ∫₀ˣ f(x,y) dy dx</div>
+      <h4>Variables alternativas en ℝ²</h4>
+      <p class="thp">El graficador permite usar pares <strong>(x,y)</strong>, <strong>(x,z)</strong> o <strong>(y,z)</strong> en cualquier orden. La integral se interpreta sobre el plano coordenado correspondiente.</p>
+    </div>
+
+    <div class="thcont" id="thr3">
+      <h3>Integral Triple sobre E ⊂ ℝ³</h3>
+      <p class="thp">Sea <strong>f(x,y,z)</strong> continua sobre una región sólida <strong>E</strong>. Fubini extiende la iteración a tres integrales simples con 6 órdenes posibles.</p>
+      <div class="fml">∭<sub>E</sub> f dV = ∫∫∫ f dz dy dx &nbsp;(y cualquier permutación)</div>
+      <div class="tgrid tg3">
+        <div class="tcard">
+          <h5>TIPO I — Proy. sobre xy</h5>
+          <p>Para cada (x,y) ∈ D<sub>xy</sub>, z varía entre <strong>z = u₁(x,y)</strong> y <strong>z = u₂(x,y)</strong>.</p>
+          <div class="mf">u₁(x,y)≤z≤u₂(x,y)<br>(x,y)∈D<sub>xy</sub><br><br>∭f dV=<br>∬<sub>Dxy</sub>[∫<sub>u₁</sub><sup>u₂</sup>f dz]dA</div>
+        </div>
+        <div class="tcard">
+          <h5>TIPO II — Proy. sobre xz</h5>
+          <p>Para cada (x,z) ∈ D<sub>xz</sub>, y varía entre <strong>y = v₁(x,z)</strong> y <strong>y = v₂(x,z)</strong>.</p>
+          <div class="mf">v₁(x,z)≤y≤v₂(x,z)<br>(x,z)∈D<sub>xz</sub><br><br>∭f dV=<br>∬<sub>Dxz</sub>[∫<sub>v₁</sub><sup>v₂</sup>f dy]dA</div>
+        </div>
+        <div class="tcard">
+          <h5>TIPO III — Proy. sobre yz</h5>
+          <p>Para cada (y,z) ∈ D<sub>yz</sub>, x varía entre <strong>x = w₁(y,z)</strong> y <strong>x = w₂(y,z)</strong>.</p>
+          <div class="mf">w₁(y,z)≤x≤w₂(y,z)<br>(y,z)∈D<sub>yz</sub><br><br>∭f dV=<br>∬<sub>Dyz</sub>[∫<sub>w₁</sub><sup>w₂</sup>f dx]dA</div>
+        </div>
+      </div>
+      <h4>Forma completamente iterada — Tipo I</h4>
+      <div class="fml">∭<sub>E</sub> f(x,y,z) dV = ∫ₐᵇ ∫<sub>g₁(x)</sub><sup>g₂(x)</sup> ∫<sub>u₁(x,y)</sub><sup>u₂(x,y)</sup> f(x,y,z) dz dy dx</div>
+      <h4>Criterio de elección del tipo</h4>
+      <p class="thp">• Superficies como <strong>z = f(x,y)</strong> → <strong>Tipo I</strong> (proyección sobre plano xy).</p>
+      <p class="thp">• Superficies como <strong>y = g(x,z)</strong> → <strong>Tipo II</strong> (proyección sobre plano xz).</p>
+      <p class="thp">• Superficies como <strong>x = h(y,z)</strong> → <strong>Tipo III</strong> (proyección sobre plano yz).</p>
+      <h4>Ejemplo</h4>
+      <div class="fml">E: 0≤x≤1, 0≤y≤x, 0≤z≤x+y<br><br>∭<sub>E</sub> 6xy dV = ∫₀¹∫₀ˣ∫₀^(x+y) 6xy dz dy dx = 3/8</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// CONSTANTS
+// ══════════════════════════════════════════════════
+const COLORS=['#ff5e7d','#3ecfff','#7cfc7c','#ff9d3e','#bf7fff'];
+const NAMES=['f₁','f₂','f₃','f₄','f₅'];
+
+// R2 variable pair configs: [pairKey, horizVar, vertVar, prefix]
+// horizVar = variable on horizontal axis (sampled)
+// vertVar  = variable on vertical axis (computed)
+const VP2={
+  'xy': {h:'x', v:'y', pfx:'y =', argX:true,  argY:false, argZ:false, resArg:'y'},
+  'yx': {h:'y', v:'x', pfx:'x =', argX:false, argY:true,  argZ:false, resArg:'x'},
+  'yz': {h:'y', v:'z', pfx:'z =', argX:false, argY:true,  argZ:false, resArg:'z'},
+  'zy': {h:'z', v:'y', pfx:'y =', argX:false, argY:false, argZ:true,  resArg:'y'},
+  'xz': {h:'x', v:'z', pfx:'z =', argX:true,  argY:false, argZ:false, resArg:'z'},
+  'zx': {h:'z', v:'x', pfx:'x =', argX:false, argY:false, argZ:true,  resArg:'x'},
+};
+
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+let mode='r2', fnCount=2, showInt=false, rotMode3='free';
+let autoTimer=null;
+
+// R2
+let pan2={x:0,y:0}, zoom2=55, rot2=0;
+let drag2=false, last2={};
+
+// R3
+let rotX3=-0.42, rotY3=0.55, zoom3=85;
+let drag3=false, last3={};
+
+// Per-function persistent state
+const FD=[];
+for(let i=0;i<5;i++) FD.push({
+  expr:'',
+  // R2
+  vp:'xy',           // variable pair key
+  ymin:'-5', ymax:'5',
+  zmin2:'-5', zmax2:'5',
+  intOn:true, visible:true,
+  // R3
+  et:'zf',           // equation type: zf|yf|xf|impl
+  xmin:'-5', xmax:'5',
+  xmin3:'-5', xmax3:'5',  // used as u-range for R3
+  ymin3:'-5', ymax3:'5',
+  zmin3:'-5', zmax3:'5',
+});
+
+// ══════════════════════════════════════════════════
+// WELCOME / START
+// ══════════════════════════════════════════════════
+function startApp(){
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('topbar').style.display='flex';
+  document.getElementById('main').style.display='flex';
+  resizeCanvas();
+  buildRotButtons();
+  buildFnList();
+  drawBg2();
+  setTimeout(()=>{
+    FD[0].expr='sin(x)'; FD[1].expr='x/3';
+    syncExprs(); plotAll();
+  },100);
+}
+
+// ══════════════════════════════════════════════════
+// THEORY
+// ══════════════════════════════════════════════════
+function openTheory(){
+  document.getElementById('thp').classList.add('open');
+  switchTh(mode==='r2'?'r2':'r3');
+}
+function closeTheory(){ document.getElementById('thp').classList.remove('open'); }
+function switchTh(t){
+  document.querySelectorAll('.thtab').forEach((b,i)=>b.classList.toggle('active',['r2','r3'][i]===t));
+  document.querySelectorAll('.thcont').forEach(c=>c.classList.remove('active'));
+  document.getElementById('th'+t).classList.add('active');
+}
+document.getElementById('thp').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeTheory(); });
+
+// ══════════════════════════════════════════════════
+// MODE & COUNT
+// ══════════════════════════════════════════════════
+function setMode(m){
+  mode=m;
+  document.getElementById('br2').classList.toggle('active',m==='r2');
+  document.getElementById('br3').classList.toggle('active',m==='r3');
+  document.getElementById('c2').style.display=m==='r2'?'block':'none';
+  document.getElementById('c3').style.display=m==='r3'?'block':'none';
+  document.getElementById('cvlbl').textContent='MODO: '+m.toUpperCase();
+  stopAutoRot();
+  buildRotButtons();
+  buildFnList();
+  if(m==='r2') drawBg2(); else drawScene3([]);
+}
+
+function setCount(n){
+  fnCount=n;
+  document.querySelectorAll('.cb').forEach((b,i)=>b.classList.toggle('active',i+2===n));
+  for(let i=0;i<5;i++){
+    const c=document.getElementById('fn'+i);
+    if(c) c.classList.toggle('hidden',i>=n);
+  }
+}
+
+// ══════════════════════════════════════════════════
+// ROTATION
+// ══════════════════════════════════════════════════
+function buildRotButtons(){
+  const row=document.getElementById('rotrow');
+  if(mode==='r2'){
+    row.innerHTML=`
+      <button class="rb" onclick="rot2D('ccw')">↺ Antihoraria</button>
+      <button class="rb" onclick="rot2D('cw')">↻ Horaria</button>`;
+  } else {
+    row.innerHTML=`
+      <button class="rb" id="rbx" onclick="setRM('x')">↻ Eje X</button>
+      <button class="rb" id="rby" onclick="setRM('y')">↻ Eje Y</button>
+      <button class="rb" id="rbz" onclick="setRM('z')">↻ Eje Z</button>
+      <button class="rb aron" id="rbfree" onclick="setRM('free')">✥ Rotación libre</button>`;
+  }
+}
+
+function setRM(m){
+  rotMode3=m; stopAutoRot();
+  document.querySelectorAll('#rotrow .rb').forEach(b=>b.classList.remove('aron'));
+  const el=document.getElementById('rb'+m);
+  if(el) el.classList.add('aron');
+  if(m!=='free') startAutoRot(m);
+}
+
+function startAutoRot(axis){
+  stopAutoRot();
+  autoTimer=setInterval(()=>{
+    if(axis==='x') rotX3+=0.016;
+    else if(axis==='y') rotY3+=0.016;
+    else if(axis==='z'){ rotX3+=0.005; rotY3+=0.016; }
+    plotAll();
+  },16);
+}
+function stopAutoRot(){ if(autoTimer){clearInterval(autoTimer);autoTimer=null;} }
+function rot2D(d){ rot2+=(d==='cw'?-Math.PI/12:Math.PI/12); plotAll(); }
+
+// ══════════════════════════════════════════════════
+// FN LIST BUILD
+// ══════════════════════════════════════════════════
+function readDOM(){
+  for(let i=0;i<5;i++){
+    const c=document.getElementById('fn'+i);
+    if(!c) continue;
+    const ei=c.querySelector('.ei');
+    if(ei) FD[i].expr=ei.value;
+    if(mode==='r2'){
+      FD[i].ymin=c.querySelector('.ymin')?.value??FD[i].ymin;
+      FD[i].ymax=c.querySelector('.ymax')?.value??FD[i].ymax;
+      FD[i].zmin2=c.querySelector('.zmin2')?.value??FD[i].zmin2;
+      FD[i].zmax2=c.querySelector('.zmax2')?.value??FD[i].zmax2;
+    } else {
+      FD[i].xmin3=c.querySelector('.xmin3')?.value??FD[i].xmin3;
+      FD[i].xmax3=c.querySelector('.xmax3')?.value??FD[i].xmax3;
+      FD[i].ymin3=c.querySelector('.ymin3')?.value??FD[i].ymin3;
+      FD[i].ymax3=c.querySelector('.ymax3')?.value??FD[i].ymax3;
+      FD[i].zmin3=c.querySelector('.zmin3')?.value??FD[i].zmin3;
+      FD[i].zmax3=c.querySelector('.zmax3')?.value??FD[i].zmax3;
+    }
+  }
+}
+
+function syncExprs(){
+  for(let i=0;i<5;i++){
+    const el=document.querySelector('#fn'+i+' .ei');
+    if(el && FD[i].expr) el.value=FD[i].expr;
+  }
+}
+
+function buildFnList(){
+  readDOM();
+  const list=document.getElementById('fnlist');
+  list.innerHTML='';
+  const ph2=['sin(x)','x^2-2','cos(x)+1','x/2','-x^2+4'];
+  const ph3=['x^2+y^2','sin(x)*cos(y)','2-x^2-y^2','x*y/2','sqrt(x^2+y^2)'];
+
+  for(let i=0;i<5;i++){
+    const d=FD[i];
+    const card=document.createElement('div');
+    card.className='fnc'+(i>=fnCount?' hidden':'');
+    card.id='fn'+i;
+    card.style.borderColor=COLORS[i]+'28';
+
+    const dot=`<div class="fndot" style="background:${COLORS[i]};box-shadow:0 0 7px ${COLORS[i]}70"></div>`;
+    const nm=`<span class="fnnm" style="color:${COLORS[i]}">${NAMES[i]}</span>`;
+    const itgl=`<button class="itgl ${d.intOn?'on':'off'}" onclick="toggleIntOn(${i})">${d.intOn?'ON':'OFF'}</button>`;
+    const vbtn=`<button class="vbtn" onclick="toggleVis(${i})" title="Mostrar/Ocultar">${d.visible?'👁':'🙈'}</button>`;
+    const head=`<div class="fnh" style="background:${COLORS[i]}10">${dot}${nm}${itgl}${vbtn}</div>`;
+
+    let body='';
+
+    if(mode==='r2'){
+      // Variable pair selector — all 6 ordered pairs
+      const pairs=[['xy','XY'],['yx','YX'],['yz','YZ'],['zy','ZY'],['xz','XZ'],['zx','ZX']];
+      const vpBtns=pairs.map(([k,lbl])=>`<button class="vpb${d.vp===k?' active':''}" onclick="setVP(${i},'${k}')">${lbl}</button>`).join('');
+      const cfg=VP2[d.vp]||VP2['xy'];
+      // axis range labels
+      const hv=cfg.h.toUpperCase(), vv=cfg.v.toUpperCase();
+
+      // Show range fields for the horizontal variable and the vertical variable
+      // Horizontal = sampled variable. We store it in xmin/xmax (reused as generic "range")
+      const hmin=d.ymin, hmax=d.ymax; // reusing ymin/ymax as horizontal range
+      const vmin=d.zmin2, vmax=d.zmax2; // reusing zmin2/zmax2 as vertical range
+
+      body=`<div class="fnb">
+        <div class="vprow"><span class="vplbl">Variables:</span>${vpBtns}</div>
+        <div class="ew"><span class="ep" id="pfx${i}">${cfg.pfx}</span><input class="ei" type="text" value="${d.expr}" placeholder="${ph2[i]}" spellcheck="false"></div>
+        <div class="arng arng2" style="margin-top:2px">
+          <div class="ac2"><div class="al">${hv} mín</div><input class="ai ymin" type="number" value="${hmin}" step="1"></div>
+          <div class="ac2"><div class="al">${hv} máx</div><input class="ai ymax" type="number" value="${hmax}" step="1"></div>
+          <div class="ac2"><div class="al">${vv} mín</div><input class="ai zmin2" type="number" value="${vmin}" step="1"></div>
+          <div class="ac2"><div class="al">${vv} máx</div><input class="ai zmax2" type="number" value="${vmax}" step="1"></div>
+        </div>
+      </div>`;
+
+    } else {
+      // R3 equation type
+      const ets=[['zf','z=f(x,y)'],['yf','y=f(x,z)'],['xf','x=f(y,z)'],['impl','0=F(x,y,z)']];
+      const etBtns=ets.map(([k,lbl])=>`<button class="etb${d.et===k?' active':''}" onclick="setET(${i},'${k}')">${lbl}</button>`).join('');
+      const pfxMap={zf:'z =',yf:'y =',xf:'x =',impl:'0 ='};
+
+      body=`<div class="fnb">
+        <div class="etrow">${etBtns}</div>
+        <div class="ew"><span class="ep" id="pfx${i}">${pfxMap[d.et]||'z ='}</span><input class="ei" type="text" value="${d.expr}" placeholder="${ph3[i]}" spellcheck="false"></div>
+        <div class="arng arng3" style="margin-top:2px">
+          <div class="ac2"><div class="al">X mín</div><input class="ai xmin3" type="number" value="${d.xmin3}" step="1"></div>
+          <div class="ac2"><div class="al">X máx</div><input class="ai xmax3" type="number" value="${d.xmax3}" step="1"></div>
+          <div class="ac2"></div>
+          <div class="ac2"><div class="al">Y mín</div><input class="ai ymin3" type="number" value="${d.ymin3}" step="1"></div>
+          <div class="ac2"><div class="al">Y máx</div><input class="ai ymax3" type="number" value="${d.ymax3}" step="1"></div>
+          <div class="ac2"></div>
+          <div class="ac2"><div class="al">Z mín</div><input class="ai zmin3" type="number" value="${d.zmin3}" step="1"></div>
+          <div class="ac2"><div class="al">Z máx</div><input class="ai zmax3" type="number" value="${d.zmax3}" step="1"></div>
+          <div class="ac2"></div>
+        </div>
+      </div>`;
+    }
+
+    card.innerHTML=head+body;
+    list.appendChild(card);
+  }
+}
+
+// fn card actions
+function toggleIntOn(i){ readDOM(); FD[i].intOn=!FD[i].intOn; buildFnList(); }
+function toggleVis(i){ readDOM(); FD[i].visible=!FD[i].visible; buildFnList(); plotAll(); }
+function setVP(i,vp){ readDOM(); FD[i].vp=vp; buildFnList(); }
+function setET(i,et){ readDOM(); FD[i].et=et; buildFnList(); }
+
+function toggleInt(){
+  showInt=!showInt;
+  document.getElementById('intbtn').classList.toggle('on',showInt);
+  plotAll();
+}
+
+// ══════════════════════════════════════════════════
+// MATH
+// ══════════════════════════════════════════════════
+function mkfn(expr){
+  const s=expr
+    .replace(/\^/g,'**')
+    .replace(/(\d)([xyz])/g,'$1*$2')
+    .replace(/([xyz])(\d)/g,'$1*$2')
+    .replace(/\b(sin|cos|tan|sqrt|abs|exp|log|PI|E)\b/g,'Math.$1')
+    .replace(/Math\.Math\./g,'Math.');
+  return new Function('x','y','z',`"use strict";try{return+(${s});}catch(e){return NaN;}`);
+}
+
+function collectFns(){
+  readDOM();
+  return Array.from({length:fnCount},(_,i)=>{
+    const d=FD[i];
+    if(!d.visible||!d.expr.trim()) return null;
+    try{
+      if(mode==='r2'){
+        const cfg=VP2[d.vp]||VP2['xy'];
+        return{
+          fn:mkfn(d.expr), expr:d.expr, color:COLORS[i], name:NAMES[i], idx:i,
+          intOn:d.intOn, cfg,
+          hmin:+d.ymin||(-5), hmax:+d.ymax||5,
+          vmin:+d.zmin2||(-5), vmax:+d.zmax2||5,
+        };
+      } else {
+        return{
+          fn:mkfn(d.expr), expr:d.expr, color:COLORS[i], name:NAMES[i], idx:i,
+          intOn:d.intOn, et:d.et,
+          xmin:+d.xmin3||(-5), xmax:+d.xmax3||5,
+          ymin:+d.ymin3||(-5), ymax:+d.ymax3||5,
+          zmin:+d.zmin3||(-5), zmax:+d.zmax3||5,
+        };
+      }
+    }catch(e){return null;}
+  }).filter(Boolean);
+}
+
+// ══════════════════════════════════════════════════
+// CANVAS SETUP
+// ══════════════════════════════════════════════════
+const c2=document.getElementById('c2');
+const x2=c2.getContext('2d');
+const c3=document.getElementById('c3');
+const x3=c3.getContext('2d');
+
+function resizeCanvas(){
+  const w=document.getElementById('cw');
+  c2.width=c3.width=w.clientWidth;
+  c2.height=c3.height=w.clientHeight;
+}
+
+// ══════════════════════════════════════════════════
+// ℝ² — COORDINATE TRANSFORMS
+// ══════════════════════════════════════════════════
+function w2s(wx,wy){
+  const cx=c2.width/2+pan2.x, cy=c2.height/2+pan2.y;
+  const cr=Math.cos(rot2), sr=Math.sin(rot2);
+  return{sx:cx+(wx*cr-wy*sr)*zoom2, sy:cy-(wx*sr+wy*cr)*zoom2};
+}
+function s2w(sx,sy){
+  const cx=c2.width/2+pan2.x, cy=c2.height/2+pan2.y;
+  const dx=(sx-cx)/zoom2, dy=(cy-sy)/zoom2;
+  const cr=Math.cos(-rot2), sr=Math.sin(-rot2);
+  return{x:dx*cr-dy*sr, y:dx*sr+dy*cr};
+}
+
+// ══════════════════════════════════════════════════
+// ℝ² — BACKGROUND GRID
+// ══════════════════════════════════════════════════
+function drawBg2(){
+  const W=c2.width,H=c2.height;
+  x2.clearRect(0,0,W,H);
+  const bg=x2.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.72);
+  bg.addColorStop(0,'#111320'); bg.addColorStop(1,'#080910');
+  x2.fillStyle=bg; x2.fillRect(0,0,W,H);
+
+  const corners=[s2w(0,0),s2w(W,0),s2w(0,H),s2w(W,H)];
+  const xs=corners.map(c=>c.x), ys=corners.map(c=>c.y);
+  const wxmin=Math.min(...xs)-2, wxmax=Math.max(...xs)+2;
+  const wymin=Math.min(...ys)-2, wymax=Math.max(...ys)+2;
+  const step=zoom2>=35?1:zoom2>=18?2:5;
+
+  x2.lineWidth=1;
+  for(let gx=Math.floor(wxmin/step)*step;gx<=wxmax;gx+=step){
+    const p1=w2s(gx,wymin),p2=w2s(gx,wymax);
+    x2.strokeStyle='rgba(255,255,255,.04)';
+    x2.beginPath();x2.moveTo(p1.sx,p1.sy);x2.lineTo(p2.sx,p2.sy);x2.stroke();
+  }
+  for(let gy=Math.floor(wymin/step)*step;gy<=wymax;gy+=step){
+    const p1=w2s(wxmin,gy),p2=w2s(wxmax,gy);
+    x2.strokeStyle='rgba(255,255,255,.04)';
+    x2.beginPath();x2.moveTo(p1.sx,p1.sy);x2.lineTo(p2.sx,p2.sy);x2.stroke();
+  }
+  // axes
+  x2.lineWidth=1.5; x2.strokeStyle='rgba(255,255,255,.2)';
+  let p=w2s(wxmin,0),q=w2s(wxmax,0);
+  x2.beginPath();x2.moveTo(p.sx,p.sy);x2.lineTo(q.sx,q.sy);x2.stroke();
+  p=w2s(0,wymin);q=w2s(0,wymax);
+  x2.beginPath();x2.moveTo(p.sx,p.sy);x2.lineTo(q.sx,q.sy);x2.stroke();
+  // tick labels
+  x2.fillStyle='rgba(255,255,255,.22)';x2.font='9px Space Mono,monospace';
+  for(let gx=Math.ceil(wxmin);gx<=wxmax;gx++){
+    if(gx===0) continue;
+    const pt=w2s(gx,0);
+    if(pt.sx>8&&pt.sx<W-8&&pt.sy>8&&pt.sy<H-8) x2.fillText(gx,pt.sx-5,pt.sy+14);
+  }
+  for(let gy=Math.ceil(wymin);gy<=wymax;gy++){
+    if(gy===0) continue;
+    const pt=w2s(0,gy);
+    if(pt.sy>12&&pt.sy<H-8&&pt.sx>8&&pt.sx<W-8) x2.fillText(gy,pt.sx+4,pt.sy+4);
+  }
+}
+
+// ══════════════════════════════════════════════════
+// ℝ² — PLOT FUNCTIONS
+// ══════════════════════════════════════════════════
+// For each fn: sample the horizontal variable (cfg.h), evaluate fn to get vertical variable (cfg.v)
+// Map (h,v) → world (wx,wy) for plotting
+function evalFn2(f, u){
+  // u = value of horizontal variable
+  // fn signature: fn(x,y,z)
+  const cfg=f.cfg;
+  let fv;
+  if(cfg.h==='x') fv=f.fn(u,0,0);
+  else if(cfg.h==='y') fv=f.fn(0,u,0);
+  else fv=f.fn(0,0,u); // h=z
+  return fv;
+}
+
+function hv2world(cfg, u, v){
+  // maps (horiz_val, vert_val) → (wx, wy) for screen
+  // We always display h on the x-screen-axis, v on y-screen-axis
+  return {wx:u, wy:v};
+}
+
+function plot2d(fns){
+  const W=c2.width;
+  fns.forEach(f=>{
+    const cfg=f.cfg;
+    x2.beginPath();x2.strokeStyle=f.color;x2.lineWidth=2.2;
+    x2.shadowColor=f.color;x2.shadowBlur=5;
+    let started=false;
+    for(let px=0;px<=W;px+=0.9){
+      // screen x → horizontal world value
+      const wpt=s2w(px,0);
+      const u=wpt.x; // horizontal axis = world x
+      if(u<f.hmin||u>f.hmax){started=false;continue;}
+      const v=evalFn2(f,u);
+      if(!isFinite(v)||Math.abs(v)>1e5){started=false;continue;}
+      // clip vertical
+      if(v<f.vmin||v>f.vmax){started=false;continue;}
+      const p=w2s(u,v);
+      if(!started){x2.moveTo(p.sx,p.sy);started=true;}
+      else x2.lineTo(p.sx,p.sy);
+    }
+    x2.stroke();x2.shadowBlur=0;
+  });
+}
+
+// ══════════════════════════════════════════════════
+// ℝ² — INTERSECTIONS
+// ══════════════════════════════════════════════════
+function findInt2(fns){
+  // Only consider functions with intOn:true
+  const active=fns.filter(f=>f.intOn);
+  const res=[];
+  for(let a=0;a<active.length;a++){
+    for(let b=a+1;b<active.length;b++){
+      const fa=active[a], fb=active[b];
+      const lo=Math.max(fa.hmin,fb.hmin), hi=Math.min(fa.hmax,fb.hmax);
+      if(lo>=hi) continue;
+      let prev=null;
+      const N=800;
+      for(let k=0;k<=N;k++){
+        const u=lo+(hi-lo)*k/N;
+        const va=evalFn2(fa,u), vb=evalFn2(fb,u);
+        if(!isFinite(va)||!isFinite(vb)){prev=null;continue;}
+        const diff=va-vb;
+        if(prev!==null&&Math.sign(diff)!==Math.sign(prev.d)&&Math.abs(diff)<5){
+          // bisection refine
+          let l=prev.u, h=u;
+          for(let it=0;it<40;it++){
+            const m=(l+h)/2;
+            const d=evalFn2(fa,m)-evalFn2(fb,m);
+            if(Math.abs(d)<1e-10) break;
+            Math.sign(d)===Math.sign(evalFn2(fa,l)-evalFn2(fb,l))?l=m:h=m;
+          }
+          const ru=(l+h)/2;
+          const rv=(evalFn2(fa,ru)+evalFn2(fb,ru))/2;
+          if(isFinite(rv)) res.push({u:ru,v:rv,fa,fb});
+        }
+        prev={u,d:diff};
+      }
+    }
+  }
+  return res;
+}
+
+function drawIntPts2(pts){
+  pts.forEach(p=>{
+    const sc=w2s(p.u,p.v);
+    [16,9,4].forEach((r,i)=>{
+      x2.beginPath();x2.arc(sc.sx,sc.sy,r,0,Math.PI*2);
+      x2.fillStyle=`rgba(240,192,64,${.06+i*.18})`;x2.fill();
+    });
+    x2.beginPath();x2.arc(sc.sx,sc.sy,3.5,0,Math.PI*2);
+    x2.fillStyle='#f0c040';x2.shadowColor='#f0c040';x2.shadowBlur=10;x2.fill();x2.shadowBlur=0;
+  });
+}
+
+// ══════════════════════════════════════════════════
+// ℝ³ — PROJECTION
+// ══════════════════════════════════════════════════
+function proj3(x,y,z){
+  let x1=x*Math.cos(rotY3)-z*Math.sin(rotY3);
+  let z1=x*Math.sin(rotY3)+z*Math.cos(rotY3);
+  let y2=y*Math.cos(rotX3)-z1*Math.sin(rotX3);
+  let z2=y*Math.sin(rotX3)+z1*Math.cos(rotX3);
+  const sc=600/(10+z2)*(zoom3/85);
+  return{sx:c3.width/2+x1*sc, sy:c3.height/2-y2*sc, z2};
+}
+
+// ══════════════════════════════════════════════════
+// ℝ³ — EVALUATE SURFACE POINT
+// Returns {x,y,z} world point or null
+// ══════════════════════════════════════════════════
+function evalSurf3(f, u, v){
+  // u,v are the two independent sampling params
+  // et determines which axis is the dependent one
+  let px,py,pz,rv;
+  const et=f.et;
+  if(et==='zf'){
+    // z = fn(x,y); u=x, v=y
+    px=u; py=v;
+    rv=f.fn(u,v,0);
+    if(!isFinite(rv)) return null;
+    pz=rv;
+    if(pz<f.zmin||pz>f.zmax) return null;
+  } else if(et==='yf'){
+    // y = fn(x,z); u=x, v=z
+    px=u; pz=v;
+    rv=f.fn(u,0,v);
+    if(!isFinite(rv)) return null;
+    py=rv;
+    if(py<f.ymin||py>f.ymax) return null;
+  } else if(et==='xf'){
+    // x = fn(y,z); u=y, v=z
+    py=u; pz=v;
+    rv=f.fn(0,u,v);
+    if(!isFinite(rv)) return null;
+    px=rv;
+    if(px<f.xmin||px>f.xmax) return null;
+  } else {
+    // implicit 0=F(x,y,z): render as z surface using z=-F(x,y,0) normalised
+    // This gives a reasonable approximation of F(x,y,z)=0 when z-term is present
+    // u=x, v=y
+    px=u; py=v;
+    rv=-f.fn(u,v,0);
+    if(!isFinite(rv)) return null;
+    pz=rv;
+    if(pz<f.zmin||pz>f.zmax) return null;
+  }
+  if(Math.abs(px)>200||Math.abs(py)>200||Math.abs(pz)>200) return null;
+  return{x:px,y:py,z:pz};
+}
+
+// ══════════════════════════════════════════════════
+// ℝ³ — DRAW SCENE
+// ══════════════════════════════════════════════════
+function drawScene3(fns){
+  const W=c3.width,H=c3.height;
+  x3.clearRect(0,0,W,H);
+  const bg=x3.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.75);
+  bg.addColorStop(0,'#111420');bg.addColorStop(1,'#07080e');
+  x3.fillStyle=bg;x3.fillRect(0,0,W,H);
+
+  // axes
+  [[[-6,0,0],[6,0,0],'rgba(255,94,125,.4)','#ff5e7d','X'],
+   [[0,-6,0],[0,6,0],'rgba(62,207,255,.4)','#3ecfff','Y'],
+   [[0,0,-2],[0,0,9],'rgba(200,200,220,.35)','#c0c0d4','Z']
+  ].forEach(([f,t,sc,lc,lbl])=>{
+    const pf=proj3(...f),pt=proj3(...t);
+    x3.beginPath();x3.moveTo(pf.sx,pf.sy);x3.lineTo(pt.sx,pt.sy);
+    x3.strokeStyle=sc;x3.lineWidth=1.3;x3.stroke();
+    x3.fillStyle=lc;x3.font='bold 12px Syne,sans-serif';
+    x3.fillText(lbl,pt.sx+4,pt.sy+4);
+  });
+  // Z ticks
+  for(let z=-1;z<=8;z++){
+    const p=proj3(.12,0,z),p2=proj3(-.12,0,z);
+    x3.beginPath();x3.moveTo(p.sx,p.sy);x3.lineTo(p2.sx,p2.sy);
+    x3.strokeStyle='rgba(200,200,220,.2)';x3.lineWidth=1;x3.stroke();
+    const lp=proj3(-.38,0,z);
+    x3.fillStyle='rgba(200,200,220,.3)';x3.font='9px Space Mono,monospace';
+    x3.fillText(z,lp.sx,lp.sy+3);
+  }
+
+  if(!fns||!fns.length) return;
+
+  const STEPS=30, allQ=[];
+
+  fns.forEach(f=>{
+    const et=f.et;
+    // determine u,v sampling ranges
+    let u0,u1,v0,v1;
+    if(et==='zf'){u0=f.xmin;u1=f.xmax;v0=f.ymin;v1=f.ymax;}
+    else if(et==='yf'){u0=f.xmin;u1=f.xmax;v0=f.zmin;v1=f.zmax;}
+    else if(et==='xf'){u0=f.ymin;u1=f.ymax;v0=f.zmin;v1=f.zmax;}
+    else{u0=f.xmin;u1=f.xmax;v0=f.ymin;v1=f.ymax;} // impl
+
+    for(let i=0;i<STEPS;i++){
+      for(let j=0;j<STEPS;j++){
+        const corners=[
+          [u0+(u1-u0)*i/STEPS,     v0+(v1-v0)*j/STEPS],
+          [u0+(u1-u0)*(i+1)/STEPS, v0+(v1-v0)*j/STEPS],
+          [u0+(u1-u0)*(i+1)/STEPS, v0+(v1-v0)*(j+1)/STEPS],
+          [u0+(u1-u0)*i/STEPS,     v0+(v1-v0)*(j+1)/STEPS],
+        ];
+        const pts3=corners.map(([u,v])=>evalSurf3(f,u,v));
+        if(pts3.some(p=>p===null)) continue;
+        const projs=pts3.map(p=>proj3(p.x,p.y,p.z));
+        const avgZ=projs.reduce((s,p)=>s+p.z2,0)/4;
+        allQ.push({p:projs,avgZ,color:f.color});
+      }
+    }
+  });
+
+  allQ.sort((a,b)=>b.avgZ-a.avgZ);
+  allQ.forEach(q=>{
+    x3.beginPath();
+    x3.moveTo(q.p[0].sx,q.p[0].sy);
+    q.p.forEach(p=>x3.lineTo(p.sx,p.sy));
+    x3.closePath();
+    x3.fillStyle=q.color+'50';x3.fill();
+    x3.strokeStyle=q.color+'72';x3.lineWidth=.28;x3.stroke();
+  });
+}
+
+// ══════════════════════════════════════════════════
+// ℝ³ — INTERSECTIONS
+// Find intersection curves between pairs of surfaces by sampling
+// ══════════════════════════════════════════════════
+function findInt3(fns){
+  const active=fns.filter(f=>f.intOn);
+  const res=[];
+  const STEPS=40;
+
+  for(let a=0;a<active.length;a++){
+    for(let b=a+1;b<active.length;b++){
+      const fa=active[a], fb=active[b];
+      // Sample a grid and find sign changes
+      // Both surfaces expressed as z=f(x,y) for comparison
+      // (works best when both are zf or impl type)
+      const xmin=Math.max(fa.xmin,fb.xmin), xmax=Math.min(fa.xmax,fb.xmax);
+      const ymin=Math.max(fa.ymin,fb.ymin), ymax=Math.min(fa.ymax,fb.ymax);
+      if(xmin>=xmax||ymin>=ymax) continue;
+
+      const pts=[];
+      for(let i=0;i<=STEPS;i++){
+        for(let j=0;j<=STEPS;j++){
+          const x=xmin+(xmax-xmin)*i/STEPS;
+          const y=ymin+(ymax-ymin)*j/STEPS;
+          const za=evalSurf3Z(fa,x,y);
+          const zb=evalSurf3Z(fb,x,y);
+          if(za===null||zb===null) continue;
+          const diff=za-zb;
+          // check neighbors for sign change
+          if(i<STEPS&&j<STEPS){
+            const x2=xmin+(xmax-xmin)*(i+1)/STEPS;
+            const y2=ymin+(ymax-ymin)*(j+1)/STEPS;
+            const za2=evalSurf3Z(fa,x2,y);
+            const zb2=evalSurf3Z(fb,x2,y);
+            if(za2!==null&&zb2!==null){
+              const diff2=za2-zb2;
+              if(Math.sign(diff)!==Math.sign(diff2)){
+                // bisect in x
+                let lo=x,hi=x2;
+                for(let it=0;it<20;it++){
+                  const mx=(lo+hi)/2;
+                  const d=evalSurf3Z(fa,mx,y)-evalSurf3Z(fb,mx,y);
+                  if(d===null||Math.abs(d)<1e-6) break;
+                  Math.sign(d)===Math.sign(diff)?lo=mx:hi=mx;
+                }
+                const rx=(lo+hi)/2;
+                const rza=evalSurf3Z(fa,rx,y);
+                if(rza!==null) pts.push({x:rx,y,z:rza});
+              }
+            }
+          }
+        }
+      }
+      if(pts.length) res.push({fa,fb,pts});
+    }
+  }
+  return res;
+}
+
+// Helper: get z value of surface at (x,y) regardless of eq type
+function evalSurf3Z(f,x,y){
+  const et=f.et;
+  let z;
+  if(et==='zf') z=f.fn(x,y,0);
+  else if(et==='impl') z=-f.fn(x,y,0);
+  else return null; // yf/xf can't easily be compared this way
+  if(!isFinite(z)||Math.abs(z)>200) return null;
+  if(z<f.zmin||z>f.zmax) return null;
+  return z;
+}
+
+function drawInt3(intData){
+  intData.forEach(({fa,fb,pts})=>{
+    if(!pts.length) return;
+    // Draw as glowing points
+    pts.forEach(p=>{
+      const sc=proj3(p.x,p.y,p.z);
+      [10,5].forEach((r,i)=>{
+        x3.beginPath();x3.arc(sc.sx,sc.sy,r,0,Math.PI*2);
+        x3.fillStyle=`rgba(240,192,64,${.07+i*.2})`;x3.fill();
+      });
+      x3.beginPath();x3.arc(sc.sx,sc.sy,2.5,0,Math.PI*2);
+      x3.fillStyle='#f0c040';x3.shadowColor='#f0c040';x3.shadowBlur=8;x3.fill();x3.shadowBlur=0;
+    });
+  });
+}
+
+// ══════════════════════════════════════════════════
+// LEGEND & RESULTS
+// ══════════════════════════════════════════════════
+function drawLegend(fns){
+  const leg=document.getElementById('legend');
+  leg.innerHTML='';
+  fns.forEach(f=>{
+    const d=document.createElement('div');
+    d.className='li';
+    d.innerHTML=`<div class="ll" style="background:${f.color};box-shadow:0 0 5px ${f.color}60"></div><span style="color:${f.color}">${f.name}: ${f.expr}</span>`;
+    leg.appendChild(d);
+  });
+}
+
+function showIntRes(data, is3d){
+  const box=document.getElementById('intres');
+  if(!data||!data.length){box.style.display='none';return;}
+  box.style.display='block';
+  let h='<strong>✦ Intersecciones</strong>';
+  if(!is3d){
+    data.forEach(p=>{
+      h+=`<div class="iri">${p.fa.name} ∩ ${p.fb.name}: <span>(${p.u.toFixed(4)}, ${p.v.toFixed(4)})</span></div>`;
+    });
+  } else {
+    data.forEach(({fa,fb,pts})=>{
+      h+=`<div class="iri">${fa.name} ∩ ${fb.name}: <span>${pts.length} punto${pts.length!==1?'s':''}</span></div>`;
+    });
+  }
+  box.innerHTML=h;
+}
+
+// ══════════════════════════════════════════════════
+// PLOT ALL
+// ══════════════════════════════════════════════════
+function plotAll(){
+  const eb=document.getElementById('errbox');
+  eb.style.display='none';
+  try{
+    const fns=collectFns();
+    drawLegend(fns);
+
+    if(mode==='r2'){
+      drawBg2();
+      plot2d(fns);
+      if(showInt){
+        const pts=findInt2(fns);
+        drawIntPts2(pts);
+        showIntRes(pts,false);
+      } else {
+        document.getElementById('intres').style.display='none';
+      }
+    } else {
+      drawScene3(fns);
+      if(showInt){
+        const intData=findInt3(fns);
+        drawInt3(intData);
+        showIntRes(intData,true);
+      } else {
+        document.getElementById('intres').style.display='none';
+      }
+    }
+  }catch(e){
+    eb.textContent='Error: '+e.message;eb.style.display='block';
+    console.error(e);
+  }
+}
+
+// ══════════════════════════════════════════════════
+// EVENTS
+// ══════════════════════════════════════════════════
+// R2 mouse
+c2.addEventListener('mousedown',e=>{drag2=true;last2={x:e.clientX,y:e.clientY};});
+c2.addEventListener('mouseup',()=>drag2=false);
+c2.addEventListener('mouseleave',()=>drag2=false);
+c2.addEventListener('mousemove',e=>{
+  const w=s2w(e.offsetX,e.offsetY);
+  document.getElementById('coords').textContent=`x: ${w.x.toFixed(3)}  y: ${w.y.toFixed(3)}`;
+  if(!drag2) return;
+  pan2.x+=e.clientX-last2.x;pan2.y+=e.clientY-last2.y;
+  last2={x:e.clientX,y:e.clientY};plotAll();
+});
+c2.addEventListener('wheel',e=>{
+  zoom2=Math.max(8,Math.min(500,zoom2*(e.deltaY<0?1.12:.9)));
+  plotAll();e.preventDefault();
+},{passive:false});
+
+// R3 mouse
+c3.addEventListener('mousedown',e=>{if(rotMode3!=='free')return;drag3=true;last3={x:e.clientX,y:e.clientY};});
+c3.addEventListener('mouseup',()=>drag3=false);
+c3.addEventListener('mouseleave',()=>drag3=false);
+c3.addEventListener('mousemove',e=>{
+  if(!drag3||rotMode3!=='free') return;
+  rotY3+=(e.clientX-last3.x)*.01;rotX3+=(e.clientY-last3.y)*.01;
+  last3={x:e.clientX,y:e.clientY};plotAll();
+});
+c3.addEventListener('wheel',e=>{
+  zoom3=Math.max(20,Math.min(350,zoom3-e.deltaY*.12));
+  plotAll();e.preventDefault();
+},{passive:false});
+
+// Touch R2
+let lt2={};
+c2.addEventListener('touchstart',e=>{lt2={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
+c2.addEventListener('touchmove',e=>{
+  pan2.x+=e.touches[0].clientX-lt2.x;pan2.y+=e.touches[0].clientY-lt2.y;
+  lt2={x:e.touches[0].clientX,y:e.touches[0].clientY};plotAll();e.preventDefault();
+},{passive:false});
+
+// Touch R3
+let lt3={};
+c3.addEventListener('touchstart',e=>{lt3={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});
+c3.addEventListener('touchmove',e=>{
+  if(rotMode3!=='free') return;
+  rotY3+=(e.touches[0].clientX-lt3.x)*.01;rotX3+=(e.touches[0].clientY-lt3.y)*.01;
+  lt3={x:e.touches[0].clientX,y:e.touches[0].clientY};plotAll();e.preventDefault();
+},{passive:false});
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.activeElement.tagName==='INPUT') plotAll();
+  if(e.key==='Escape') closeTheory();
+});
+window.addEventListener('resize',()=>{resizeCanvas();plotAll();});
+</script>
+</body>
+</html>
